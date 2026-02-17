@@ -1,0 +1,75 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Backgrounds — deep midnight layering */
+  --color-bg-base: oklch(0.13 0.03 280);
+  --color-bg-surface: oklch(0.17 0.03 280);
+  --color-bg-elevated: oklch(0.21 0.025 280);
+  --color-bg-overlay: oklch(0.25 0.02 280);
+
+  /* Foreground */
+  --color-fg-primary: oklch(0.95 0.01 280);
+  --color-fg-muted: oklch(0.7 0.02 280);
+  --color-fg-faint: oklch(0.45 0.02 280);
+
+  /* Accent — purple */
+  --color-accent: oklch(0.65 0.25 295);
+  --color-accent-hover: oklch(0.72 0.25 295);
+  --color-accent-glow: oklch(0.65 0.25 295 / 0.4);
+
+  /* Active — teal-green for "playing" state */
+  --color-active: oklch(0.72 0.18 175);
+  --color-active-hover: oklch(0.78 0.18 175);
+  --color-active-glow: oklch(0.72 0.18 175 / 0.4);
+
+  /* Border */
+  --color-border: oklch(0.3 0.02 280);
+  --color-border-hover: oklch(0.4 0.02 280);
+
+  /* Animations */
+  --animate-glow-pulse: glow-pulse 2s ease-in-out infinite;
+  --animate-fade-in: fade-in 0.3s ease-out;
+  --animate-slide-up: slide-up 0.3s ease-out;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+body {
+  background-color: var(--color-bg-base);
+  color: var(--color-fg-primary);
+  font-family: system-ui, -apple-system, sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-border-hover);
+}
