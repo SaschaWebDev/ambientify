@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <mask id="wind-mask-static">
+      <rect width="512" height="512" fill="white" />
+      <ellipse cx="256" cy="100" rx="130" ry="25" fill="black" />
+      <path d="M 36, 180 Q 270, 270 476, 180"
+            fill="none" stroke="black" stroke-width="28" stroke-linecap="round"
+            stroke-dasharray="160 300" />
+      <path d="M 106, 280 Q 270, 350 406, 280"
+            fill="none" stroke="black" stroke-width="22" stroke-linecap="round"
+            stroke-dasharray="100 220" />
+      <path d="M 66, 380 Q 180, 420 306, 380"
+            fill="none" stroke="black" stroke-width="16" stroke-linecap="round"
+            stroke-dasharray="80 180" />
+    </mask>
+  </defs>
+  <g>
+    <g mask="url(#wind-mask-static)" fill="#0A0A0A">
+      <ellipse cx="256" cy="100" rx="170" ry="40" />
+      <path d="M 86, 100
+               C 86, 250 250, 280 140, 440
+               Q 110, 500 170, 480
+               C 280, 440 426, 300 426, 100
+               Z" />
+    </g>
+    <path d="M 26, 160 A 230, 60 0 0,0 486, 160"
+          fill="none" stroke="#0A0A0A" stroke-width="18" stroke-linecap="round"
+          stroke-dasharray="120 450" />
+    <path d="M 50, 390 A 120, 35 0 0,0 290, 390"
+          fill="none" stroke="#0A0A0A" stroke-width="18" stroke-linecap="round"
+          stroke-dasharray="80 300" />
+  </g>
+</svg>

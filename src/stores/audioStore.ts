@@ -14,7 +14,7 @@ interface AudioState {
 
   openMixSheet: () => void
   closeMixSheet: () => void
-  toggleSound: (soundId: string) => void
+  toggleSound: (soundId: string) => boolean
   removeTrack: (soundId: string) => void
   setTrackVolume: (soundId: string, volume: number) => void
   setMasterVolume: (volume: number) => void
@@ -76,15 +76,20 @@ export const useAudioStore = create<AudioState>((set, get) => ({
       const next = new Map(tracks)
       next.set(soundId, { ...existing, isPlaying: false })
       set({ tracks: next })
+      return true
     } else {
+      // Cap at 15 sounds
+      if (!existing && tracks.size >= 15) return false
+
       const sound = sounds.find(s => s.id === soundId)
-      if (!sound) return
+      if (!sound) return false
 
       const volume = existing?.volume ?? 0.5
       audioEngine.play(soundId, sound.audioSrc, volume)
       const next = new Map(tracks)
       next.set(soundId, { soundId, volume, isPlaying: true })
       set({ tracks: next })
+      return true
     }
   },
 

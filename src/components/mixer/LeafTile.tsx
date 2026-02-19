@@ -42,11 +42,18 @@ export function LeafTile({ sound, index, entranceDelay = 0 }: LeafTileProps) {
 
   const [isPressed, setIsPressed] = useState(false)
   const [showFlutter, setShowFlutter] = useState(false)
+  const [showReject, setShowReject] = useState(false)
 
   const variant = getLeafVariant(index)
 
   const longPressHandlers = useLongPress({
-    onTap: () => toggleSound(sound.id),
+    onTap: () => {
+      const ok = toggleSound(sound.id)
+      if (!ok) {
+        setShowReject(true)
+        setTimeout(() => setShowReject(false), 400)
+      }
+    },
     onLongPress: () => {
       toggleFavorite(sound.id)
       setShowFlutter(true)
@@ -60,7 +67,7 @@ export function LeafTile({ sound, index, entranceDelay = 0 }: LeafTileProps) {
 
   return (
     <div
-      className="flex flex-col items-center gap-1.5 select-none cursor-pointer animate-leaf-entrance"
+      className={`flex flex-col items-center gap-1.5 select-none cursor-pointer animate-leaf-entrance${showReject ? ' animate-leaf-reject' : ''}`}
       style={{ animationDelay: `${entranceDelay}ms` }}
     >
       <div

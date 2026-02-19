@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <!-- 
+    Modern, Animated Flat Icon Hurricane (S-Shaped)
+    Uses SVG Masks and stroke-dashoffset to create a realistic 3D spinning effect
+    with a dynamic, curving funnel body.
+  -->
+  <defs>
+    <!-- 
+      The Mask: Everything white is visible, everything black is cut out.
+      We use animated thick black lines to create the spinning "wind gaps" in the funnel.
+    -->
+    <mask id="wind-mask">
+      <!-- Base visibility -->
+      <rect width="512" height="512" fill="white" />
+      
+      <!-- Top Eye Cutout (Transparent center) -->
+      <ellipse cx="256" cy="100" rx="130" ry="25" fill="black" />
+
+      <!-- Rotating Wind Band 1 (Top) -->
+      <path d="M 36, 180 Q 270, 270 476, 180" 
+            fill="none" stroke="black" stroke-width="28" stroke-linecap="round" 
+            stroke-dasharray="160 300">
+        <!-- Animates Right to Left (Counter-clockwise spin) -->
+        <animate attributeName="stroke-dashoffset" from="0" to="460" dur="1.2s" repeatCount="indefinite" />
+      </path>
+
+      <!-- Rotating Wind Band 2 (Middle - Offset to follow the S-curve) -->
+      <path d="M 106, 280 Q 270, 350 406, 280" 
+            fill="none" stroke="black" stroke-width="22" stroke-linecap="round" 
+            stroke-dasharray="100 220">
+        <animate attributeName="stroke-dashoffset" from="0" to="320" dur="0.9s" repeatCount="indefinite" />
+      </path>
+
+      <!-- Rotating Wind Band 3 (Bottom - Sweeps left over the tail) -->
+      <path d="M 66, 380 Q 180, 420 306, 380" 
+            fill="none" stroke="black" stroke-width="16" stroke-linecap="round" 
+            stroke-dasharray="80 180">
+        <animate attributeName="stroke-dashoffset" from="0" to="260" dur="0.6s" repeatCount="indefinite" />
+      </path>
+    </mask>
+  </defs>
+
+  <!-- 
+    Main Container Group 
+    Adds a subtle, continuous floating bob to give the icon life
+  -->
+  <g>
+    <animateTransform 
+      attributeName="transform" 
+      type="translate" 
+      values="0,6; 0,-6; 0,6" 
+      dur="3.5s" 
+      calcMode="spline" 
+      keySplines="0.4 0 0.2 1; 0.4 0 0.2 1" 
+      repeatCount="indefinite" />
+
+    <!-- 
+      The Solid Funnel Body (S-Shaped Geometry)
+      Masked by the animated cutouts above.
+    -->
+    <g mask="url(#wind-mask)" fill="#0A0A0A">
+      <!-- Top Rim of the Funnel -->
+      <ellipse cx="256" cy="100" rx="170" ry="40" />
+      
+      <!-- Sweeping S-Shaped Funnel Base -->
+      <path d="M 86, 100 
+               C 86, 250 250, 280 140, 440 
+               Q 110, 500 170, 480 
+               C 280, 440 426, 300 426, 100 
+               Z" />
+    </g>
+
+    <!-- 
+      External Orbiting Debris / Outer Wind Rings
+      These live outside the mask to simulate wind wrapping around the *front* of the hurricane.
+    -->
+    
+    <!-- Outer Orbit 1 (High and Centered) -->
+    <path d="M 26, 160 A 230, 60 0 0,0 486, 160" 
+          fill="none" stroke="#0A0A0A" stroke-width="18" stroke-linecap="round" 
+          stroke-dasharray="120 450">
+      <animate attributeName="stroke-dashoffset" from="0" to="570" dur="1.8s" repeatCount="indefinite" />
+    </path>
+
+    <!-- Outer Orbit 2 (Low and Wrapped around the left-swept tail) -->
+    <path d="M 50, 390 A 120, 35 0 0,0 290, 390" 
+          fill="none" stroke="#0A0A0A" stroke-width="18" stroke-linecap="round" 
+          stroke-dasharray="80 300">
+      <animate attributeName="stroke-dashoffset" from="0" to="380" dur="1.1s" repeatCount="indefinite" />
+    </path>
+
+  </g>
+</svg>

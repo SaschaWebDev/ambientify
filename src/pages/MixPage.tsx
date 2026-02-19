@@ -28,6 +28,12 @@ export function MixPage() {
   const [randomizers, setRandomizers] = useState<Map<string, string>>(new Map()) // soundId -> color
   const [randomValues, setRandomValues] = useState<Map<string, number>>(new Map()) // soundId -> current randomized vol
 
+  // Lock body scroll while sheet is open
+  useEffect(() => {
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = '' }
+  }, [])
+
   const toggleRandomizer = useCallback((soundId: string) => {
     setRandomizers(prev => {
       const next = new Map(prev)
@@ -255,7 +261,7 @@ export function MixPage() {
                     }}
                   >
                     <img
-                      src="/assets/hurricane.svg"
+                      src={allRandomized ? '/assets/hurricane-animated.svg' : '/assets/hurricane-static.svg'}
                       alt=""
                       width="14"
                       height="14"
@@ -269,7 +275,7 @@ export function MixPage() {
 
               {/* Per-track controls */}
               <div className="space-y-2.5 pt-2">
-                {activeTracks.map(track => {
+                {activeTracks.map((track, trackIndex) => {
                   const sound = sounds.find(s => s.id === track.soundId)
                   if (!sound) return null
                   return (
@@ -296,19 +302,18 @@ export function MixPage() {
                           const card = wrapper?.querySelector('[data-track-card]') as HTMLElement
                           if (!card || !wrapper) return
 
-                          // Random direction
-                          const directions = [
-                            { x: '90px', y: '-25px', rot: '14deg' },   // up-right
-                            { x: '-85px', y: '-20px', rot: '-16deg' }, // up-left
-                            { x: '75px', y: '30px', rot: '20deg' },   // down-right
-                            { x: '-70px', y: '25px', rot: '-12deg' }, // down-left
-                            { x: '100px', y: '5px', rot: '10deg' },   // right
-                            { x: '-95px', y: '0px', rot: '-18deg' },  // left
-                          ]
-                          const dir = directions[Math.floor(Math.random() * directions.length)]
-                          card.style.setProperty('--blow-x', dir.x)
-                          card.style.setProperty('--blow-y', dir.y)
-                          card.style.setProperty('--blow-rot', dir.rot)
+                          // Random direction with mid-point for natural curve
+                          const angle = Math.random() * Math.PI * 2
+                          const dist = 80 + Math.random() * 40
+                          const x = Math.cos(angle) * dist
+                          const y = Math.sin(angle) * dist
+                          const rot = (Math.random() - 0.5) * 36
+                          card.style.setProperty('--blow-x', `${x.toFixed(0)}px`)
+                          card.style.setProperty('--blow-y', `${y.toFixed(0)}px`)
+                          card.style.setProperty('--blow-rot', `${rot.toFixed(0)}deg`)
+                          card.style.setProperty('--blow-mid-x', `${(x * 0.15).toFixed(0)}px`)
+                          card.style.setProperty('--blow-mid-y', `${(y * 0.1).toFixed(0)}px`)
+                          card.style.setProperty('--blow-mid-rot', `${(rot * 0.2).toFixed(0)}deg`)
                           card.style.animation = 'leaf-blow-away 0.65s ease-in forwards'
 
                           // After blow-away, collapse the wrapper height smoothly
@@ -336,6 +341,8 @@ export function MixPage() {
                           value={track.volume}
                           onChange={(v) => setTrackVolume(track.soundId, v)}
                           className="mt-1"
+                          acornThumb
+                          acornVariant={trackIndex}
                           secondaryValue={randomizers.has(track.soundId) ? randomValues.get(track.soundId) : undefined}
                           secondaryColor={randomizers.get(track.soundId)}
                         />
@@ -355,7 +362,7 @@ export function MixPage() {
                         }}
                       >
                         <img
-                          src="/assets/hurricane.svg"
+                          src={randomizers.has(track.soundId) ? '/assets/hurricane-animated.svg' : '/assets/hurricane-static.svg'}
                           alt="Randomize"
                           width="18"
                           height="18"
