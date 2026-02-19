@@ -44,12 +44,11 @@ export function useLongPress({ onTap, onLongPress, threshold = 500 }: UseLongPre
   }, [clear])
 
   return {
-    onMouseDown: start,
-    onMouseUp: end,
-    onMouseLeave: () => { clear(); didMoveRef.current = true },
-    onTouchStart: start,
-    onTouchEnd: end,
-    onTouchMove: move,
-    onContextMenu: (e: React.MouseEvent | React.TouchEvent) => e.preventDefault(),
+    onPointerDown: start,
+    onPointerUp: end,
+    onPointerCancel: () => { clear(); didMoveRef.current = true },
+    onPointerLeave: () => { clear(); didMoveRef.current = true },
+    onPointerMove: move,
+    onContextMenu: (e: React.PointerEvent | React.MouseEvent) => e.preventDefault(),
   }
 }

@@ -4,9 +4,11 @@ import { sounds } from '@/lib/sounds'
 export function MiniPlayer() {
   const tracks = useAudioStore(s => s.tracks)
   const stopAll = useAudioStore(s => s.stopAll)
+  const openMixSheet = useAudioStore(s => s.openMixSheet)
+  const mixSheetOpen = useAudioStore(s => s.mixSheetOpen)
   const activeTracks = Array.from(tracks.values()).filter(t => t.isPlaying)
 
-  if (activeTracks.length === 0) return null
+  if (activeTracks.length === 0 || mixSheetOpen) return null
 
   const activeEmojis = activeTracks
     .map(t => {
@@ -17,9 +19,10 @@ export function MiniPlayer() {
     .slice(0, 4)
 
   return (
-    <div className="fixed bottom-[4.5rem] inset-x-0 z-40 px-4 pb-2">
+    <div className="fixed bottom-[7.5rem] inset-x-0 z-40 px-4 pb-2">
       <div
-        className="max-w-lg mx-auto rounded-2xl border border-border px-4 py-3"
+        className="max-w-lg mx-auto rounded-2xl border border-border px-4 py-3 cursor-pointer"
+        onClick={openMixSheet}
         style={{
           background: 'rgba(245,237,224,0.92)',
           backdropFilter: 'blur(12px)',
@@ -28,8 +31,8 @@ export function MiniPlayer() {
         }}
       >
         <div className="flex items-center gap-3">
-          {/* Expand chevron (placeholder) */}
-          <button className="text-fg-faint" disabled>
+          {/* Expand to mix sheet */}
+          <button className="text-fg-faint hover:text-fg-muted transition-colors" onClick={openMixSheet}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="18 15 12 9 6 15" />
             </svg>
@@ -60,7 +63,7 @@ export function MiniPlayer() {
 
           {/* Stop button */}
           <button
-            onClick={stopAll}
+            onClick={(e) => { e.stopPropagation(); stopAll() }}
             className="w-9 h-9 rounded-full flex items-center justify-center shadow-md active:scale-95 transition-transform"
             style={{
               background: 'linear-gradient(135deg, #c2410c, #d97706)',

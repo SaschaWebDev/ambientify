@@ -71,11 +71,12 @@ export function LeafTile({ sound, index, entranceDelay = 0 }: LeafTileProps) {
             ? 'transform 100ms ease-out'
             : 'transform 200ms ease-out',
         }}
-        {...longPressHandlers}
-        onPointerDown={() => setIsPressed(true)}
-        onPointerUp={() => setIsPressed(false)}
-        onPointerCancel={() => setIsPressed(false)}
-        onPointerLeave={() => setIsPressed(false)}
+        onPointerDown={() => { setIsPressed(true); longPressHandlers.onPointerDown() }}
+        onPointerUp={() => { setIsPressed(false); longPressHandlers.onPointerUp() }}
+        onPointerCancel={() => { setIsPressed(false); longPressHandlers.onPointerCancel() }}
+        onPointerLeave={() => { setIsPressed(false); longPressHandlers.onPointerLeave() }}
+        onPointerMove={longPressHandlers.onPointerMove}
+        onContextMenu={longPressHandlers.onContextMenu}
       >
         {/* Active glow behind leaf */}
         {isPlaying && (

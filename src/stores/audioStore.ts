@@ -10,12 +10,16 @@ interface AudioState {
   sleepTimer: SleepTimer
   savedMixes: SavedMix[]
   favorites: Set<string>
+  mixSheetOpen: boolean
 
+  openMixSheet: () => void
+  closeMixSheet: () => void
   toggleSound: (soundId: string) => void
   setTrackVolume: (soundId: string, volume: number) => void
   setMasterVolume: (volume: number) => void
   setActiveCategory: (category: SoundCategory | 'all') => void
   stopAll: () => void
+  resumeAll: () => void
   saveMix: (name: string) => void
   loadMix: (mix: SavedMix) => void
   deleteMix: (mixId: string) => void
@@ -57,6 +61,10 @@ export const useAudioStore = create<AudioState>((set, get) => ({
   sleepTimer: { enabled: false, durationMs: 0, startedAt: null },
   savedMixes: loadSavedMixes(),
   favorites: loadFavorites(),
+  mixSheetOpen: false,
+
+  openMixSheet: () => set({ mixSheetOpen: true }),
+  closeMixSheet: () => set({ mixSheetOpen: false }),
 
   toggleSound: (soundId: string) => {
     const { tracks } = get()
@@ -101,7 +109,28 @@ export const useAudioStore = create<AudioState>((set, get) => ({
 
   stopAll: () => {
     audioEngine.stopAll()
-    set({ tracks: new Map() })
+    const { tracks } = get()
+    const next = new Map(tracks)
+    for (const [id, track] of next) {
+      next.set(id, { ...track, isPlaying: false })
+    }
+    set({ tracks: next })
+  },
+
+  resumeAll: () => {
+    const { tracks } = get()
+    const stopped = Array.from(tracks.values()).filter(t => !t.isPlaying)
+    if (stopped.length === 0) return
+
+    const next = new Map(tracks)
+    for (const track of stopped) {
+      const sound = sounds.find(s => s.id === track.soundId)
+      if (sound) {
+        audioEngine.play(track.soundId, sound.audioSrc, track.volume)
+        next.set(track.soundId, { ...track, isPlaying: true })
+      }
+    }
+    set({ tracks: next })
   },
 
   saveMix: (name: string) => {

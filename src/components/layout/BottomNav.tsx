@@ -1,7 +1,52 @@
+import { useState, useCallback } from 'react'
 import { NavLink } from 'react-router'
 import { cn } from '@/lib/cn'
+import { useAudioStore } from '@/stores/audioStore'
+
+const LEAF_COLORS = ['#dc2626', '#d97706', '#c2410c', '#f59e0b', '#ea580c', '#e55920']
+
+interface FallingLeaf {
+  id: number
+  x: number
+  rot: number
+  delay: number
+  color: string
+}
+
+let leafIdCounter = 0
 
 export function BottomNav() {
+  const resumeAll = useAudioStore(s => s.resumeAll)
+  const openMixSheet = useAudioStore(s => s.openMixSheet)
+  const mixSheetOpen = useAudioStore(s => s.mixSheetOpen)
+  const [shaking, setShaking] = useState(false)
+  const [fallingLeaves, setFallingLeaves] = useState<FallingLeaf[]>([])
+
+  const handleTreeClick = useCallback(() => {
+    if (shaking) return
+
+    resumeAll()
+
+    setShaking(true)
+    setTimeout(() => {
+      setShaking(false)
+      openMixSheet()
+    }, 600)
+
+    const newLeaves: FallingLeaf[] = Array.from({ length: 6 }, () => ({
+      id: ++leafIdCounter,
+      x: (Math.random() - 0.5) * 80,
+      rot: (Math.random() - 0.5) * 360,
+      delay: Math.random() * 200,
+      color: LEAF_COLORS[Math.floor(Math.random() * LEAF_COLORS.length)],
+    }))
+    setFallingLeaves(prev => [...prev, ...newLeaves])
+
+    setTimeout(() => {
+      setFallingLeaves(prev => prev.filter(l => !newLeaves.includes(l)))
+    }, 1500)
+  }, [shaking, resumeAll, openMixSheet])
+
   return (
     <nav
       className="fixed bottom-0 inset-x-0 z-50 border-t border-border"
@@ -47,39 +92,55 @@ export function BottomNav() {
           <span className="text-[10px] font-medium" style={{ fontFamily: "'Lora', serif" }}>Sounds</span>
         </NavLink>
 
-        {/* Center — Ambientify */}
-        <NavLink
-          to="/app/mix"
-          className="flex flex-col items-center -mt-5 transition-all duration-200"
+        {/* Center — Ambientify tree */}
+        <button
+          className="flex flex-col items-center -mt-8 mb-1.5 transition-all duration-200 relative"
+          onClick={handleTreeClick}
         >
-          {({ isActive }: { isActive: boolean }) => (
-            <>
-              <div
-                className={cn(
-                  'w-14 h-14 rounded-full flex items-center justify-center shadow-lg transition-all duration-200',
-                  isActive && 'shadow-[0_0_20px_rgba(194,65,12,0.4)]',
-                )}
+          <div className="relative">
+            <img
+              src="/assets/autumn-tree.svg"
+              alt="Ambientify"
+              draggable={false}
+              className={cn(
+                'w-[4.5rem] h-[4.5rem] rounded-full shadow-lg transition-shadow duration-200 origin-bottom ring-4 ring-bg-surface',
+                mixSheetOpen && 'shadow-[0_0_20px_rgba(194,65,12,0.4)]',
+                shaking && 'animate-tree-shake',
+              )}
+            />
+
+            {/* Falling leaves */}
+            {fallingLeaves.map(leaf => (
+              <svg
+                key={leaf.id}
+                width="10"
+                height="10"
+                viewBox="0 0 24 24"
+                fill="none"
+                className="absolute top-3 left-1/2 -ml-[5px] pointer-events-none animate-tree-leaf-fall"
                 style={{
-                  background: 'linear-gradient(135deg, #c2410c, #d97706)',
-                }}
+                  '--leaf-x': `${leaf.x}px`,
+                  '--leaf-rot': `${leaf.rot}deg`,
+                  animationDelay: `${leaf.delay}ms`,
+                } as React.CSSProperties}
               >
-                {/* Maple leaf icon */}
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="white">
-                  <path d="M12 2C12 2 9.5 6 8 7.5C6.5 9 4 9 4 9L7 12C7 12 5 13 3 14L6 16C6 16 5 18 4 20L8 18C8 18 9 20 9.5 22L12 18L14.5 22C15 20 16 18 16 18L20 20C19 18 18 16 18 16L21 14C19 13 17 12 17 12L20 9C20 9 17.5 9 16 7.5C14.5 6 12 2 12 2Z" />
-                </svg>
-              </div>
-              <span
-                className={cn(
-                  'text-[10px] font-medium mt-0.5 transition-colors duration-200',
-                  isActive ? 'text-accent' : 'text-fg-faint',
-                )}
-                style={{ fontFamily: "'Lora', serif" }}
-              >
-                Ambientify
-              </span>
-            </>
-          )}
-        </NavLink>
+                <path
+                  d="M12 2C12 2 9.5 6 8 7.5C6.5 9 4 9 4 9L7 12C7 12 5 13 3 14L6 16C6 16 5 18 4 20L8 18C8 18 9 20 9.5 22L12 18L14.5 22C15 20 16 18 16 18L20 20C19 18 18 16 18 16L21 14C19 13 17 12 17 12L20 9C20 9 17.5 9 16 7.5C14.5 6 12 2 12 2Z"
+                  fill={leaf.color}
+                />
+              </svg>
+            ))}
+          </div>
+          <span
+            className={cn(
+              'text-[11px] font-medium mt-0.5 transition-colors duration-200',
+              mixSheetOpen ? 'text-accent' : 'text-fg-faint',
+            )}
+            style={{ fontFamily: "'Lora', serif" }}
+          >
+            Ambientify
+          </span>
+        </button>
 
         {/* Settings */}
         <NavLink

@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { BottomNav } from './BottomNav'
 import { MiniPlayer } from './MiniPlayer'
+import { MixPage } from '@/pages/MixPage'
 import { useAudioEngine } from '@/hooks/useAudioEngine'
+import { useAudioStore } from '@/stores/audioStore'
 
 interface AppShellProps {
   children: ReactNode
@@ -17,6 +19,7 @@ const LEAF_PARTICLES = [
 
 export function AppShell({ children }: AppShellProps) {
   useAudioEngine()
+  const mixSheetOpen = useAudioStore(s => s.mixSheetOpen)
 
   return (
     <div className="min-h-screen flex flex-col bg-bg-base relative overflow-hidden">
@@ -75,6 +78,7 @@ export function AppShell({ children }: AppShellProps) {
       </main>
       <MiniPlayer />
       <BottomNav />
+      {mixSheetOpen && <MixPage />}
     </div>
   )
 }
