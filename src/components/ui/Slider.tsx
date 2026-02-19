@@ -7,10 +7,22 @@ interface SliderProps {
   max?: number
   step?: number
   className?: string
+  secondaryValue?: number
+  secondaryColor?: string
 }
 
-export function Slider({ value, onChange, min = 0, max = 1, step = 0.01, className }: SliderProps) {
+export function Slider({ value, onChange, min = 0, max = 1, step = 0.01, className, secondaryValue, secondaryColor }: SliderProps) {
   const percent = ((value - min) / (max - min)) * 100
+  const hasSecondary = secondaryValue !== undefined && secondaryColor
+
+  let background: string
+  if (hasSecondary) {
+    const secPercent = ((secondaryValue - min) / (max - min)) * 100
+    // 0→secPercent: secondary color, secPercent→percent: dimmed accent, percent→100: track bg
+    background = `linear-gradient(to right, ${secondaryColor} 0%, ${secondaryColor} ${secPercent}%, var(--color-bg-overlay) ${secPercent}%, var(--color-bg-overlay) ${percent}%, var(--color-bg-overlay) ${percent}%)`
+  } else {
+    background = `linear-gradient(to right, #d97706 0%, #c2410c ${percent}%, var(--color-bg-overlay) ${percent}%)`
+  }
 
   return (
     <input
@@ -31,9 +43,7 @@ export function Slider({ value, onChange, min = 0, max = 1, step = 0.01, classNa
         '[&::-webkit-slider-thumb]:shadow-[0_0_8px_rgba(194,65,12,0.3)]',
         className,
       )}
-      style={{
-        background: `linear-gradient(to right, #d97706 0%, #c2410c ${percent}%, var(--color-bg-overlay) ${percent}%)`,
-      }}
+      style={{ background }}
     />
   )
 }

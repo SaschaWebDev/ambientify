@@ -36,6 +36,8 @@
   --animate-sheet-up: sheet-up 0.5s cubic-bezier(0.32, 0.72, 0, 1);
   --animate-tree-shake: tree-shake 0.6s ease-out;
   --animate-tree-leaf-fall: tree-leaf-fall 1.2s ease-in forwards;
+  --animate-marquee: marquee 12s linear infinite;
+  --animate-leaf-blow-away: leaf-blow-away 0.5s ease-in forwards;
 
   /* Fonts */
   --font-heading: 'Fraunces', serif;
@@ -95,6 +97,28 @@
   0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 0.9; }
   25% { opacity: 0.8; }
   100% { transform: translate(var(--leaf-x), 80px) rotate(var(--leaf-rot)) scale(0.4); opacity: 0; }
+}
+
+@keyframes glow-wander {
+  0% { transform: translate(0%, 0%) scale(1); opacity: 0.35; }
+  15% { transform: translate(18%, -12%) scale(1.1); opacity: 0.5; }
+  30% { transform: translate(-10%, -20%) scale(0.9); opacity: 0.3; }
+  45% { transform: translate(-22%, 5%) scale(1.15); opacity: 0.55; }
+  60% { transform: translate(8%, 18%) scale(0.95); opacity: 0.4; }
+  75% { transform: translate(20%, -8%) scale(1.05); opacity: 0.5; }
+  90% { transform: translate(-15%, 12%) scale(1.1); opacity: 0.35; }
+  100% { transform: translate(0%, 0%) scale(1); opacity: 0.35; }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes leaf-blow-away {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  40% { transform: translate(calc(var(--blow-x) * 0.15), calc(var(--blow-y) * 0.1)) rotate(calc(var(--blow-rot) * 0.2)); opacity: 0.85; }
+  100% { transform: translate(var(--blow-x), var(--blow-y)) rotate(var(--blow-rot)) scale(0.6); opacity: 0; }
 }
 
 @keyframes leaf-drift {

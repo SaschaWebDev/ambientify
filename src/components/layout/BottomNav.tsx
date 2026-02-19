@@ -28,10 +28,8 @@ export function BottomNav() {
     resumeAll()
 
     setShaking(true)
-    setTimeout(() => {
-      setShaking(false)
-      openMixSheet()
-    }, 600)
+    setTimeout(() => setShaking(false), 600)
+    setTimeout(() => openMixSheet(), 900)
 
     const newLeaves: FallingLeaf[] = Array.from({ length: 6 }, () => ({
       id: ++leafIdCounter,

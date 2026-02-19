@@ -15,6 +15,7 @@ interface AudioState {
   openMixSheet: () => void
   closeMixSheet: () => void
   toggleSound: (soundId: string) => void
+  removeTrack: (soundId: string) => void
   setTrackVolume: (soundId: string, volume: number) => void
   setMasterVolume: (volume: number) => void
   setActiveCategory: (category: SoundCategory | 'all') => void
@@ -87,6 +88,13 @@ export const useAudioStore = create<AudioState>((set, get) => ({
     }
   },
 
+  removeTrack: (soundId: string) => {
+    audioEngine.stop(soundId)
+    const next = new Map(get().tracks)
+    next.delete(soundId)
+    set({ tracks: next })
+  },
+
   setTrackVolume: (soundId: string, volume: number) => {
     const { tracks } = get()
     const existing = tracks.get(soundId)
@@ -109,12 +117,7 @@ export const useAudioStore = create<AudioState>((set, get) => ({
 
   stopAll: () => {
     audioEngine.stopAll()
-    const { tracks } = get()
-    const next = new Map(tracks)
-    for (const [id, track] of next) {
-      next.set(id, { ...track, isPlaying: false })
-    }
-    set({ tracks: next })
+    set({ tracks: new Map() })
   },
 
   resumeAll: () => {

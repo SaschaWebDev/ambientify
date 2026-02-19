@@ -1,16 +1,19 @@
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import { Link } from 'react-router'
 import { useAudioStore } from '@/stores/audioStore'
+import { audioEngine } from '@/lib/audioEngine'
 import { sounds } from '@/lib/sounds'
 import { Slider } from '@/components/ui/Slider'
 import { Button } from '@/components/ui/Button'
+
+const RANDOMIZER_COLORS = ['#d97706', '#dc2626', '#059669', '#7c3aed', '#2563eb', '#db2777']
 
 const DISMISS_THRESHOLD = window.innerHeight * 0.5
 
 export function MixPage() {
   const closeMixSheet = useAudioStore(s => s.closeMixSheet)
   const tracks = useAudioStore(s => s.tracks)
-  const toggleSound = useAudioStore(s => s.toggleSound)
+  const removeTrack = useAudioStore(s => s.removeTrack)
   const setTrackVolume = useAudioStore(s => s.setTrackVolume)
   const masterVolume = useAudioStore(s => s.masterVolume)
   const setMasterVolume = useAudioStore(s => s.setMasterVolume)
@@ -22,12 +25,93 @@ export function MixPage() {
   const [dragY, setDragY] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
   const [dismissing, setDismissing] = useState(false)
+  const [randomizers, setRandomizers] = useState<Map<string, string>>(new Map()) // soundId -> color
+  const [randomValues, setRandomValues] = useState<Map<string, number>>(new Map()) // soundId -> current randomized vol
+
+  const toggleRandomizer = useCallback((soundId: string) => {
+    setRandomizers(prev => {
+      const next = new Map(prev)
+      if (next.has(soundId)) {
+        next.delete(soundId)
+        // Restore original volume when disabling
+        const track = useAudioStore.getState().tracks.get(soundId)
+        if (track) audioEngine.setVolume(soundId, track.volume)
+        setRandomValues(rv => { const n = new Map(rv); n.delete(soundId); return n })
+      } else {
+        const color = RANDOMIZER_COLORS[Math.floor(Math.random() * RANDOMIZER_COLORS.length)]
+        next.set(soundId, color)
+      }
+      return next
+    })
+  }, [])
+
+  const toggleAllRandomizers = useCallback(() => {
+    const currentTracks = useAudioStore.getState().tracks
+    const all = Array.from(currentTracks.values())
+    setRandomizers(prev => {
+      const allActive = all.length > 1 && all.every(t => prev.has(t.soundId))
+      if (allActive) {
+        for (const t of all) audioEngine.setVolume(t.soundId, t.volume)
+        setRandomValues(new Map())
+        return new Map()
+      }
+      const next = new Map(prev)
+      for (const t of all) {
+        if (!next.has(t.soundId)) {
+          next.set(t.soundId, RANDOMIZER_COLORS[Math.floor(Math.random() * RANDOMIZER_COLORS.length)])
+        }
+      }
+      return next
+    })
+  }, [])
+
+  // Smooth randomizer — uses per-sound targets and lerps toward them
+  const randomTargets = useRef<Map<string, number>>(new Map())
+
+  useEffect(() => {
+    if (randomizers.size === 0) return
+    const interval = setInterval(() => {
+      const currentTracks = useAudioStore.getState().tracks
+      setRandomValues(prev => {
+        const next = new Map(prev)
+        for (const soundId of randomizers.keys()) {
+          const track = currentTracks.get(soundId)
+          if (!track) continue
+          const maxVol = track.volume
+          const current = prev.get(soundId) ?? maxVol
+          let target = randomTargets.current.get(soundId)
+
+          // Pick a new target if none exists or we're close enough
+          if (target === undefined || Math.abs(current - target) < 0.01) {
+            // Random pause: 40% chance to stay idle for a while
+            if (Math.random() < 0.4) {
+              randomTargets.current.set(soundId, current)
+              next.set(soundId, current)
+              continue
+            }
+            target = 0.05 + Math.random() * (maxVol - 0.05)
+            randomTargets.current.set(soundId, target)
+          }
+
+          // Lerp very slowly toward target
+          const step = 0.002
+          const direction = target > current ? 1 : -1
+          const newVal = Math.max(0.03, Math.min(maxVol, current + direction * step))
+          next.set(soundId, newVal)
+          audioEngine.setVolume(soundId, newVal)
+        }
+        return next
+      })
+    }, 150)
+    return () => clearInterval(interval)
+  }, [randomizers])
   const dragStartY = useRef(0)
   const lastY = useRef(0)
   const lastTime = useRef(0)
   const velocity = useRef(0)
 
-  const activeTracks = Array.from(tracks.values()).filter(t => t.isPlaying)
+  const activeTracks = Array.from(tracks.values())
+  const allRandomized = activeTracks.length > 1 && activeTracks.every(t => randomizers.has(t.soundId))
 
   const handleSave = () => {
     if (saving && mixName.trim()) {
@@ -159,17 +243,90 @@ export function MixPage() {
             </div>
           ) : (
             <>
+              {/* Randomize all button */}
+              {activeTracks.length > 1 && (
+                <div className="flex justify-end">
+                  <button
+                    onClick={toggleAllRandomizers}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300"
+                    style={{
+                      background: allRandomized ? 'var(--color-accent)' : 'rgba(235,224,206,0.6)',
+                      color: allRandomized ? 'white' : 'var(--color-fg-muted)',
+                    }}
+                  >
+                    <img
+                      src="/assets/hurricane.svg"
+                      alt=""
+                      width="14"
+                      height="14"
+                      draggable={false}
+                      style={{ filter: allRandomized ? 'brightness(0) invert(1)' : 'grayscale(1) opacity(0.6)' }}
+                    />
+                    ALL
+                  </button>
+                </div>
+              )}
+
               {/* Per-track controls */}
-              <div className="space-y-2.5">
+              <div className="space-y-2.5 pt-2">
                 {activeTracks.map(track => {
                   const sound = sounds.find(s => s.id === track.soundId)
                   if (!sound) return null
                   return (
                     <div
                       key={track.soundId}
-                      className="flex items-center gap-3 rounded-xl p-3 animate-fade-in"
-                      style={{ background: 'rgba(235,224,206,0.6)' }}
+                      data-track-wrapper
+                      style={{ overflow: 'hidden', transition: 'max-height 0.35s ease-out, margin 0.35s ease-out, opacity 0.35s ease-out' }}
                     >
+                    <div
+                      data-track-card
+                      className="relative flex items-center gap-3 rounded-xl p-3 animate-fade-in transition-colors duration-500"
+                      style={{
+                        background: randomizers.has(track.soundId)
+                          ? `${randomizers.get(track.soundId)}18`
+                          : 'rgba(235,224,206,0.6)',
+                        borderLeft: randomizers.has(track.soundId)
+                          ? `3px solid ${randomizers.get(track.soundId)}`
+                          : '3px solid transparent',
+                      }}
+                    >
+                      <button
+                        onClick={(e) => {
+                          const wrapper = e.currentTarget.closest('[data-track-wrapper]') as HTMLElement
+                          const card = wrapper?.querySelector('[data-track-card]') as HTMLElement
+                          if (!card || !wrapper) return
+
+                          // Random direction
+                          const directions = [
+                            { x: '90px', y: '-25px', rot: '14deg' },   // up-right
+                            { x: '-85px', y: '-20px', rot: '-16deg' }, // up-left
+                            { x: '75px', y: '30px', rot: '20deg' },   // down-right
+                            { x: '-70px', y: '25px', rot: '-12deg' }, // down-left
+                            { x: '100px', y: '5px', rot: '10deg' },   // right
+                            { x: '-95px', y: '0px', rot: '-18deg' },  // left
+                          ]
+                          const dir = directions[Math.floor(Math.random() * directions.length)]
+                          card.style.setProperty('--blow-x', dir.x)
+                          card.style.setProperty('--blow-y', dir.y)
+                          card.style.setProperty('--blow-rot', dir.rot)
+                          card.style.animation = 'leaf-blow-away 0.65s ease-in forwards'
+
+                          // After blow-away, collapse the wrapper height smoothly
+                          const h = wrapper.offsetHeight
+                          wrapper.style.maxHeight = `${h}px`
+                          setTimeout(() => {
+                            wrapper.style.maxHeight = '0px'
+                            wrapper.style.marginTop = '0px'
+                            wrapper.style.marginBottom = '0px'
+                          }, 500)
+                          setTimeout(() => removeTrack(track.soundId), 850)
+                        }}
+                        className="absolute top-1.5 left-2 text-[10px] text-fg-faint/30 hover:text-fg-faint/60 transition-opacity duration-300 cursor-pointer"
+                        style={{ lineHeight: 1 }}
+                      >
+                        ✕
+                      </button>
+
                       <span className="text-xl w-7 text-center shrink-0">{sound.emoji}</span>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-fg-primary truncate" style={{ fontFamily: "'Fraunces', serif" }}>
@@ -179,20 +336,36 @@ export function MixPage() {
                           value={track.volume}
                           onChange={(v) => setTrackVolume(track.soundId, v)}
                           className="mt-1"
+                          secondaryValue={randomizers.has(track.soundId) ? randomValues.get(track.soundId) : undefined}
+                          secondaryColor={randomizers.get(track.soundId)}
                         />
                       </div>
                       <span className="text-[10px] text-fg-faint w-6 text-right shrink-0">
-                        {Math.round(track.volume * 100)}
+                        {Math.round((randomizers.has(track.soundId) ? (randomValues.get(track.soundId) ?? track.volume) : track.volume) * 100)}
                       </span>
+
+                      {/* Randomizer button */}
                       <button
-                        onClick={() => toggleSound(track.soundId)}
-                        className="text-fg-faint hover:text-accent transition-colors shrink-0 p-0.5"
+                        onClick={() => toggleRandomizer(track.soundId)}
+                        className="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center transition-all duration-300"
+                        style={{
+                          background: randomizers.has(track.soundId)
+                            ? randomizers.get(track.soundId)
+                            : 'var(--color-bg-overlay)',
+                        }}
                       >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <line x1="18" y1="6" x2="6" y2="18" />
-                          <line x1="6" y1="6" x2="18" y2="18" />
-                        </svg>
+                        <img
+                          src="/assets/hurricane.svg"
+                          alt="Randomize"
+                          width="18"
+                          height="18"
+                          draggable={false}
+                          style={{
+                            filter: randomizers.has(track.soundId) ? 'brightness(0) invert(1)' : 'grayscale(1) opacity(0.5)',
+                          }}
+                        />
                       </button>
+                    </div>
                     </div>
                   )
                 })}
