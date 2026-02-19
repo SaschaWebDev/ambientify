@@ -25,7 +25,7 @@ export function MixerControls() {
   }
 
   return (
-    <div className="flex flex-col gap-4 bg-bg-surface/60 backdrop-blur-sm rounded-2xl border border-border p-4">
+    <div className="flex flex-col gap-4 bg-bg-surface/80 rounded-2xl border border-border p-4">
       <div className="flex items-center gap-3">
         <span className="text-sm text-fg-muted whitespace-nowrap">{'\u{1F50A}'} Master</span>
         <Slider value={masterVolume} onChange={setMasterVolume} />
@@ -44,7 +44,7 @@ export function MixerControls() {
               onKeyDown={e => e.key === 'Enter' && handleSave()}
               placeholder="Mix name..."
               autoFocus
-              className="flex-1 bg-bg-overlay rounded-xl px-3 py-2 text-sm text-fg-primary placeholder:text-fg-faint outline-none border border-border focus:border-accent"
+              className="flex-1 bg-bg-base rounded-full px-3 py-2 text-sm text-fg-primary placeholder:text-fg-faint outline-none border border-border focus:border-active"
             />
             <Button onClick={handleSave} disabled={!mixName.trim()}>
               Save
@@ -60,7 +60,7 @@ export function MixerControls() {
               disabled={!hasActiveTracks}
               className="flex-1"
             >
-              {'\u{1F4BE}'} Save Mix
+              {'\u{1F341}'} Save Mix
             </Button>
             <Button
               variant="ghost"

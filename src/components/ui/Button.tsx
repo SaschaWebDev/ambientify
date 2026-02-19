@@ -10,13 +10,16 @@ export function Button({ children, variant = 'primary', className, ...props }: B
   return (
     <button
       className={cn(
-        'rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200',
+        'rounded-full px-4 py-2 text-sm font-medium transition-all duration-200',
         variant === 'primary' &&
-          'bg-accent text-white hover:bg-accent-hover active:scale-95',
+          'text-white active:scale-95',
         variant === 'ghost' &&
-          'bg-transparent text-fg-muted hover:text-fg-primary hover:bg-bg-overlay',
+          'bg-transparent text-fg-muted hover:text-fg-primary hover:bg-bg-elevated',
         className,
       )}
+      style={variant === 'primary' ? {
+        background: 'linear-gradient(135deg, #c2410c, #d97706)',
+      } : undefined}
       {...props}
     >
       {children}

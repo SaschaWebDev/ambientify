@@ -9,6 +9,7 @@ interface AudioState {
   activeCategory: SoundCategory | 'all'
   sleepTimer: SleepTimer
   savedMixes: SavedMix[]
+  favorites: Set<string>
 
   toggleSound: (soundId: string) => void
   setTrackVolume: (soundId: string, volume: number) => void
@@ -20,6 +21,7 @@ interface AudioState {
   deleteMix: (mixId: string) => void
   setSleepTimer: (durationMs: number) => void
   clearSleepTimer: () => void
+  toggleFavorite: (soundId: string) => void
 }
 
 const loadSavedMixes = (): SavedMix[] => {
@@ -29,6 +31,19 @@ const loadSavedMixes = (): SavedMix[] => {
   } catch {
     return []
   }
+}
+
+const loadFavorites = (): Set<string> => {
+  try {
+    const stored = localStorage.getItem('ambientify-favorites')
+    return stored ? new Set(JSON.parse(stored)) : new Set()
+  } catch {
+    return new Set()
+  }
+}
+
+const persistFavorites = (favorites: Set<string>) => {
+  localStorage.setItem('ambientify-favorites', JSON.stringify([...favorites]))
 }
 
 const persistMixes = (mixes: SavedMix[]) => {
@@ -41,6 +56,7 @@ export const useAudioStore = create<AudioState>((set, get) => ({
   activeCategory: 'all',
   sleepTimer: { enabled: false, durationMs: 0, startedAt: null },
   savedMixes: loadSavedMixes(),
+  favorites: loadFavorites(),
 
   toggleSound: (soundId: string) => {
     const { tracks } = get()
@@ -136,5 +152,17 @@ export const useAudioStore = create<AudioState>((set, get) => ({
     set({
       sleepTimer: { enabled: false, durationMs: 0, startedAt: null },
     })
+  },
+
+  toggleFavorite: (soundId: string) => {
+    const { favorites } = get()
+    const next = new Set(favorites)
+    if (next.has(soundId)) {
+      next.delete(soundId)
+    } else {
+      next.add(soundId)
+    }
+    persistFavorites(next)
+    set({ favorites: next })
   },
 }))

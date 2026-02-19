@@ -28,10 +28,11 @@ export function Slider({ value, onChange, min = 0, max = 1, step = 0.01, classNa
         '[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-accent',
         '[&::-webkit-slider-thumb]:hover:bg-accent-hover',
         '[&::-webkit-slider-thumb]:transition-colors',
+        '[&::-webkit-slider-thumb]:shadow-[0_0_8px_rgba(194,65,12,0.3)]',
         className,
       )}
       style={{
-        background: `linear-gradient(to right, var(--color-accent) ${percent}%, var(--color-bg-overlay) ${percent}%)`,
+        background: `linear-gradient(to right, #d97706 0%, #c2410c ${percent}%, var(--color-bg-overlay) ${percent}%)`,
       }}
     />
   )

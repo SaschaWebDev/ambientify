@@ -21,7 +21,9 @@ export function SoundCard({ sound }: SoundCardProps) {
       onClick={() => toggleSound(sound.id)}
       className="flex flex-col items-center gap-2 select-none animate-fade-in"
     >
-      <span className="text-3xl">{sound.emoji}</span>
+      <div className="w-10 h-10 rounded-full flex items-center justify-center bg-bg-elevated/60">
+        <span className="text-2xl">{sound.emoji}</span>
+      </div>
       <span className="text-sm font-medium text-fg-primary">{sound.name}</span>
       {isPlaying && (
         <div

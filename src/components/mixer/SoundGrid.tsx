@@ -8,7 +8,7 @@ interface SoundGridProps {
 export function SoundGrid({ sounds }: SoundGridProps) {
   if (sounds.length === 0) {
     return (
-      <div className="text-center py-12 text-fg-faint">
+      <div className="text-center py-12 text-fg-faint" style={{ fontStyle: 'italic' }}>
         No sounds in this category
       </div>
     )
